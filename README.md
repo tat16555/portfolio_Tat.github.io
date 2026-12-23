@@ -2,7 +2,7 @@
 
 Static HTML, CSS and JavaScript for [GitHub Pages](https://tat16555.github.io/portfolio_Tat.github.io/). Serve the repository root locally with `py -m http.server 8080 --bind 127.0.0.1`. No build step is required.
 
-The page uses styles/main.css and scripts/form.js. The dashboard image shows ModelBench v0.1.2 with mock providers.
+The page uses styles/main.css and scripts/form.js.
 
 ## Contact setup
 

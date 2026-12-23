@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self'; connect-src https://formspree.io/f/; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pannatat Buranasanti | Junior Software Developer</title>
-  <meta name="description" content="Web development and AI automation projects by Pannatat Buranasanti, including ModelBench for Thai and English evaluation.">
-  <script src="scripts/theme.js"></script><script defer src="scripts/language.js"></script><script defer src="scripts/ui.js"></script>
+  <meta name="description" content="Pannatat Buranasanti, junior software developer focused on web development and AI automation.">
+  <script src="scripts/theme.js"></script><script defer src="scripts/language.js?v=contact"></script><script defer src="scripts/ui.js"></script>
   <link rel="stylesheet" href="styles/main.css">
   <script src="scripts/form.js" defer></script>
 </head>
@@ -15,7 +15,7 @@
 <header>
  <div class="bar">
   <a class="brand" href="#main"><b>&lt;/&gt;</b> Tat<span>.</span></a>
-  <nav aria-label="Main"><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#about">About</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
   <div class="controls">
    <select id="language" aria-label="Language">
     <option value="en" lang="en">English</option>
@@ -36,7 +36,7 @@
     <h1>Pannatat<br><span>Buranasanti</span></h1>
     <div class="role">Junior Software Developer</div>
     <p>Web development, AI engineering &amp; automation</p>
-    <div class="actions"><a class="button" href="#projects">View project ↓</a><a class="outline" href="https://github.com/tat16555">GitHub ↗</a></div>
+    <div class="actions"><a class="button" href="#contact">Get in touch ↓</a><a class="outline" href="https://github.com/tat16555">GitHub ↗</a></div>
   </div>
   <div class="art">
     <canvas width="800" height="800" aria-hidden="true"></canvas>
@@ -57,18 +57,6 @@
         <div><dt>Automation &amp; tools</dt><dd>Google Apps Script, Docker, Git, GitHub</dd></div>
       </dl>
     </div>
-  </section>
-  <section id="projects"><h2>Projects</h2>
-    <article>
-      <div class="tag">Featured project / v0.1.2</div>
-      <h3>ModelBench</h3>
-      <p>I built a local workbench to compare providers on the same 30 synthetic Thai and English cases. Two mock providers let you try it offline after setup.</p>
-      <a href="mig/modelbench.png"><img width="1440" height="960" src="mig/modelbench.png" alt="Open full dashboard showing 60 mock results across two configurations, with pass rates and latency"></a>
-      <p>Inspect individual answers against exact matches, required text or JSON Schema. Compare latency, review token usage and estimated costs when data is available, and export CSV or JSON.</p>
-      <strong>Python · FastAPI · React · TypeScript · SQLite · Docker</strong>
-      <details><summary>Testing &amp; verification</summary><p>CI passed pytest, frontend tests, the frontend build, end-to-end tests and the Docker image build. Live LLM inference and container startup remain unverified.</p></details>
-      <a href="https://github.com/tat16555/ModelBench">Explore the source on GitHub ↗</a>
-    </article>
   </section>
   <section id="contact">
     <div><h2>Get in touch</h2><a href="mailto:pannatat.b@gmail.com">pannatat.b@gmail.com</a></div>
