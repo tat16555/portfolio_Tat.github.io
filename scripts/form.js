@@ -1,181 +1,68 @@
-// Contact form functionality
-class ContactForm {
-    constructor() {
-        this.form = document.getElementById('contact-form');
-        this.init();
+'use strict';
+
+const form = document.querySelector('form[data-form-id]');
+const id = form.dataset.formId;
+const fields = form.querySelector('fieldset');
+
+if (/^[a-zA-Z0-9]{6,32}$/.test(id)) {
+  fields.disabled = false;
+  showStatus('ready');
+  let nextAttempt = 0;
+  const key = 'contact-cooldown-' + id;
+
+  function pause(seconds) {
+    nextAttempt = Date.now() + seconds * 1000;
+    try { localStorage.setItem(key, String(nextAttempt)); } catch { /* In-memory fallback */ }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (fields.disabled || !form.reportValidity() || form.elements._gotcha.value) return;
+
+    const body = new FormData();
+    for (const name of ['name', 'email', 'subject', 'message']) {
+      const field = form.elements.namedItem(name);
+      const value = field.value.trim();
+      const controls = name === 'message' ? /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/ : /[\x00-\x1f\x7f\u2028\u2029]|%0[ad]/i;
+      if (!value || value.length > field.maxLength || controls.test(value) || /[<>]/.test(value)) {
+        showStatus('invalid');
+        field.focus();
+        return;
+      }
+      body.append(name, value);
+    }
+    body.append('_gotcha', '');
+    try { nextAttempt = Math.max(nextAttempt, Number(localStorage.getItem(key)) || 0); } catch { /* Storage unavailable */ }
+    if (Date.now() < nextAttempt) {
+      showStatus('wait', Math.ceil((nextAttempt - Date.now()) / 1000));
+      return;
     }
 
-    init() {
-        if (!this.form) return;
-        
-        this.setupValidation();
-        this.setupSubmitHandler();
+    pause(30);
+    fields.disabled = true;
+    showStatus('sending');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch('https://formspree.io/f/' + id, {
+        method: 'POST', body, headers: { Accept: 'application/json' },
+        signal: controller.signal, redirect: 'error', credentials: 'omit'
+      });
+      if (response.status === 429) {
+        pause(60);
+        showStatus('limit');
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (result?.ok !== true || result.errors?.length) throw new Error();
+      form.reset();
+      showStatus('sent');
+    } catch {
+      showStatus(controller.signal.aborted ? 'timeout' : 'error');
+    } finally {
+      clearTimeout(timer);
+      fields.disabled = false;
     }
-
-    setupValidation() {
-        const inputs = this.form.querySelectorAll('input, textarea');
-        
-        inputs.forEach(input => {
-            // Real-time validation
-            input.addEventListener('blur', () => this.validateField(input));
-            input.addEventListener('input', () => this.clearErrors(input));
-        });
-    }
-
-    validateField(field) {
-        const value = field.value.trim();
-        const fieldName = field.name;
-        const formGroup = field.closest('.form-group');
-        const errorMessage = formGroup.querySelector('.error-message');
-        
-        let isValid = true;
-        let message = '';
-
-        // Required field validation
-        if (!value) {
-            isValid = false;
-            message = `${this.capitalizeFirst(fieldName)} is required`;
-        } else {
-            // Specific field validations
-            switch (fieldName) {
-                case 'email':
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    if (!emailRegex.test(value)) {
-                        isValid = false;
-                        message = 'Please enter a valid email address';
-                    }
-                    break;
-                case 'name':
-                    if (value.length < 2) {
-                        isValid = false;
-                        message = 'Name must be at least 2 characters long';
-                    }
-                    break;
-                case 'message':
-                    if (value.length < 10) {
-                        isValid = false;
-                        message = 'Message must be at least 10 characters long';
-                    }
-                    break;
-            }
-        }
-
-        // Update UI
-        if (!isValid) {
-            formGroup.classList.add('error');
-            errorMessage.textContent = message;
-        } else {
-            formGroup.classList.remove('error');
-            errorMessage.textContent = '';
-        }
-
-        return isValid;
-    }
-
-    clearErrors(field) {
-        const formGroup = field.closest('.form-group');
-        formGroup.classList.remove('error');
-    }
-
-    setupSubmitHandler() {
-        this.form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            // Validate all fields
-            const inputs = this.form.querySelectorAll('input, textarea');
-            let isFormValid = true;
-            
-            inputs.forEach(input => {
-                if (!this.validateField(input)) {
-                    isFormValid = false;
-                }
-            });
-
-            if (!isFormValid) {
-                this.showFormError('Please fix the errors above');
-                return;
-            }
-
-            // Show loading state
-            const submitBtn = this.form.querySelector('button[type="submit"]');
-            submitBtn.classList.add('loading');
-            submitBtn.disabled = true;
-
-            try {
-                // Simulate form submission (replace with actual endpoint)
-                await this.submitForm();
-                this.showSuccess();
-                this.form.reset();
-            } catch (error) {
-                this.showError('Failed to send message. Please try again.');
-            } finally {
-                submitBtn.classList.remove('loading');
-                submitBtn.disabled = false;
-            }
-        });
-    }
-
-    async submitForm() {
-        // Simulate API call
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                // For demo purposes, always succeed
-                // In a real implementation, you would send data to your backend
-                const formData = new FormData(this.form);
-                const data = Object.fromEntries(formData);
-                
-                console.log('Form data:', data);
-                resolve();
-            }, 2000);
-        });
-    }
-
-    showSuccess() {
-        // Use the toast from main.js
-        if (window.portfolioApp) {
-            window.portfolioApp.showToast('Message sent successfully! I\'ll get back to you soon.', 'success');
-        }
-    }
-
-    showError(message) {
-        if (window.portfolioApp) {
-            window.portfolioApp.showToast(message, 'error');
-        }
-    }
-
-    showFormError(message) {
-        // Create or update form error message
-        let errorDiv = this.form.querySelector('.form-error');
-        if (!errorDiv) {
-            errorDiv = document.createElement('div');
-            errorDiv.className = 'form-error';
-            errorDiv.style.cssText = `
-                color: var(--error-500);
-                background: rgba(239, 68, 68, 0.1);
-                padding: var(--space-3);
-                border-radius: var(--radius);
-                margin-bottom: var(--space-4);
-                text-align: center;
-                font-size: var(--font-size-sm);
-                border: 1px solid rgba(239, 68, 68, 0.2);
-            `;
-            this.form.insertBefore(errorDiv, this.form.firstChild);
-        }
-        
-        errorDiv.textContent = message;
-        
-        // Auto hide after 5 seconds
-        setTimeout(() => {
-            errorDiv.remove();
-        }, 5000);
-    }
-
-    capitalizeFirst(str) {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    }
+  });
 }
-
-// Initialize contact form when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    new ContactForm();
-});
